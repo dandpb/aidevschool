@@ -1,0 +1,79 @@
+schemaVersion: 1
+assessmentId: 2027-01-01-9d711b00-regrant-v116
+assessorContext: independent-readiness-review
+verifiedAt: '2027-01-01T16:15:47Z'
+revalidateBy: '2027-01-31'
+gitSha: 9d711b00df6cbdbc146b83d65c8e8227596bd90b
+decisions:
+- useCaseId: literacy-standalone-first-lesson
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T16:15:37Z-literacy-happy-path-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-literacy-resume-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-literacy-retry-mixed-9d711b00
+- useCaseId: literacy-standalone-corridor-mod01-03
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T16:15:37Z-literacy-corridor-gate-retry-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-literacy-corridor-grandfathered-return-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-literacy-corridor-happy-path-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-literacy-corridor-resume-mid-module-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-literacy-corridor-review-window-mixed-9d711b00
+- useCaseId: os-literacy-guided-mission
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T16:15:37Z-os-literacy-hosted-mission-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-os-literacy-returning-device-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-os-verification-recovery-mixed-9d711b00
+- useCaseId: os-voxel-guided-missions
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T16:15:37Z-os-renderer-accessibility-recovery-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-os-voxel-hosted-missions-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-os-voxel-returning-device-mixed-9d711b00
+- useCaseId: os-returning-learner
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T16:15:37Z-os-onboarding-track-choice-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-os-returning-device-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-os-returning-recovery-mixed-9d711b00
+- useCaseId: dojotoday-daily-guidance
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T16:15:37Z-dojotoday-active-unit-guidance-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-dojotoday-read-only-boundary-observed-9d711b00
+  - 2027-01-01T16:15:37Z-dojotoday-returning-next-day-mixed-9d711b00
+- useCaseId: pixelquest-evidence-encounter
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T16:15:37Z-pixelquest-encounter-evidence-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-pixelquest-evidence-recovery-observed-9d711b00
+  - 2027-01-01T16:15:37Z-pixelquest-returning-evidence-handoff-mixed-9d711b00
+- useCaseId: voxel-standalone-learning-loop
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T16:15:37Z-voxel-accessible-renderer-observed-9d711b00
+  - 2027-01-01T16:15:37Z-voxel-standalone-loop-mixed-9d711b00
+  - 2027-01-01T16:15:37Z-voxel-standalone-return-reentry-mixed-9d711b00
+- useCaseId: minitown-explore-only
+  outcome: pass
+  grantedTier: experimental
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T16:15:37Z-minitown-explore-only-mixed-9d711b00

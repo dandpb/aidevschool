@@ -1,0 +1,25 @@
+{
+  "artifacts": [
+    {
+      "path": "engines/voxelDojo/catalog.json",
+      "sha256": "c255e9bcc25c01b03900092cd80b19334cade999d5f0b95fe7dce1f0d0500df4"
+    }
+  ],
+  "assertions": [
+    {
+      "evidence": "playwright",
+      "id": "each-declared-game-runs-its-browser-smoke",
+      "outcome": "pass"
+    }
+  ],
+  "executedAt": "2027-01-01T16:00:17Z",
+  "executor": "automated",
+  "gaps": [],
+  "gitSha": "9d711b00df6cbdbc146b83d65c8e8227596bd90b",
+  "manualFingerprint": "c021d2406fa5311878e12d76dcaaa0c247be8d1b7c9a385638c9dad98575067f",
+  "outcome": "pass",
+  "runId": "2027-01-01T16:00:17Z-voxel-standalone-loop-9d711b00",
+  "scenarioId": "voxel-standalone-loop",
+  "schemaVersion": 1,
+  "sourceFingerprint": "cae960e2a669a5ef61bcd4b65a61a571b8bbec9f7b3a7f6745424121f40b1e21"
+}

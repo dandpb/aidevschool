@@ -1,0 +1,9 @@
+{
+  "assessmentId": "2027-01-01-9d711b00-regrant-v116",
+  "branch": "fix/readiness-20270101",
+  "generatedAt": "2027-01-01T16:16:29.592378+00:00",
+  "gitSha": "9d711b00df6cbdbc146b83d65c8e8227596bd90b",
+  "schemaVersion": 1,
+  "status": "written",
+  "useCases": []
+}

@@ -1,0 +1,25 @@
+{
+  "artifacts": [
+    {
+      "path": "engines/dojoToday/playwright/continuity.spec.ts",
+      "sha256": "d9dda3d3459005bbb378d2638e65fc715e8758d660a8c5ac412c3a981e50bea3"
+    }
+  ],
+  "assertions": [
+    {
+      "evidence": "playwright",
+      "id": "schedule-updates-across-days",
+      "outcome": "pass"
+    }
+  ],
+  "executedAt": "2027-01-01T16:00:44Z",
+  "executor": "automated",
+  "gaps": [],
+  "gitSha": "9d711b00df6cbdbc146b83d65c8e8227596bd90b",
+  "manualFingerprint": "c021d2406fa5311878e12d76dcaaa0c247be8d1b7c9a385638c9dad98575067f",
+  "outcome": "pass",
+  "runId": "2027-01-01T16:00:44Z-dojotoday-returning-next-day-9d711b00",
+  "scenarioId": "dojotoday-returning-next-day",
+  "schemaVersion": 1,
+  "sourceFingerprint": "64c1715a90312fcf0c745df3d87c6d5d4498b52ae77c5fb22f8e57546f059302"
+}

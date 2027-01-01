@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "gitSha": "9d711b00df6cbdbc146b83d65c8e8227596bd90b",
+  "observedAt": "2027-01-01T16:15:37Z",
+  "observerContext": "independent-readiness-observer",
+  "scenarios": [
+    {
+      "scenarioId": "dojotoday-active-unit-guidance",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-guidance-only",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Na captura w7-hud-768.png, ao consultar Retome por aqui e a missão KV WAREHOUSE, sigo a orientação e entrego a tentativa ao verificador. A página declara quem decide e que o agendador apenas mostra o calendário (dojoToday/src/main.ts:101,139,305 e playwright/readiness.spec.ts:8–14)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "dojotoday-read-only-boundary",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "regeneration-preserves-read-only-boundary",
+          "evidence": "document-review",
+          "outcome": "pass",
+          "notes": "O prebuild em dojoToday/package.json delega a projeção ao substrato. Ao derivar e renderizar em memória a data de 1/1/2027 via adapters/dojotoday.py:111,180, obtive duas revisões e a mesma unidade ativa. O SHA-256 do arquivo canônico não mudou."
+        },
+        {
+          "id": "stale-guidance-has-bounded-exit",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Se os dados estiverem antigos, peço nova projeção e recarrego. Se a origem faltar ou houver divergência, interrompo o uso, conforme student-guide.md:244–247 e facilitator-guide.md:337. A data do painel público não entra como prova de atualidade."
+        }
+      ]
+    },
+    {
+      "scenarioId": "dojotoday-returning-next-day",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-no-eval-carryover",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "As projeções simuladas de 7 e 8 de setembro mudam a sequência de 3 para 4, a revisão de 44 para 45 dias de atraso e mantêm KV WAREHOUSE. O rodapé continua atribuindo a decisão ao verificador. O retorno mostra a agenda regenerada, sem me avaliar (dojoToday/playwright/continuity.spec.ts)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-corridor-gate-retry",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-retry-without-internal-language",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Após a primeira resposta incorreta no desafio 1, posso pedir dica e tentar novamente. l03 segue concluída e l04 só fica disponível depois da aprovação. A ação está em CheckpointScreen.tsx:323–333, a segurança em student-guide.md:135 e o percurso em corridor.spec.ts:134–170."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-corridor-grandfathered-return",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": []
+    },
+    {
+      "scenarioId": "literacy-corridor-happy-path",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-names-next-action-after-cp-03",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Ao concluir o desafio 3, posso abrir o próximo bairro (l12) ou voltar amanhã para revisão. CheckpointScreen.tsx:229 oferece a escolha. corridor.spec.ts:105–132 valida a abertura de l12 e o resultado local. Os marcos intermediários são preparados por fixtures."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-corridor-resume-mid-module",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": []
+    },
+    {
+      "scenarioId": "literacy-corridor-review-window",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-distinguishes-review-from-new-content",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Na captura w7-hud-768.png, Revisar agora e Continuar: Desafio do Módulo 1 aparecem em cartões distintos e a introdução diz Revisão. Em corridor.spec.ts:172–239, antecipar os vencimentos em dados de teste permite conferir 1, 7 e 21 dias e registros de revisão. student-guide.md:139 esclarece que minha posição na trilha não muda."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-happy-path",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-can-name-next-action",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Acertando o Mapa Inicial de primeira, sigo para O que a IA faz bem e onde costuma falhar. A ação de continuar leva à introdução de l03, com l02 concluída localmente (vertical-slice.spec.ts:42–66)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-resume",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-device-boundary",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Retomo a introdução de l03 neste perfil depois de recarregar. Antes de apagar dados ou mudar de aparelho, preciso exportar uma cópia. ProgressScreen.tsx:245–246 apresenta essa limitação e vertical-slice.spec.ts:42–66 confere o retorno."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-retry",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-retry",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Com a resposta A, pedi dica, comparei a origem dos números e tentei de novo. As três atividades concluídas levaram a Sua primeira conversa com uma IA, retomada após recarregar. Conferi no build avulso local, em LessonScreen.tsx:435–445 e vertical-slice.spec.ts:19–40."
+        }
+      ]
+    },
+    {
+      "scenarioId": "minitown-explore-only",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "experimental-boundary-is-understood",
+          "evidence": "document-review",
+          "outcome": "pass",
+          "notes": "student-guide.md:153–169 e facilitator-guide.md:219–227,249–254 limitam a visita à exploração local da cidade em movimento. Posso sair sem concluir aula, salvar progresso, gerar evidência ou obter domínio. O smoke verifica a animação, sem elevar a experiência experimental."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-literacy-hosted-mission",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-can-state-result-and-next-action",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "No piloto local, concluí as três atividades de l02 e vi +25 XP, zero competências canônicas e progresso local. Ao voltar ao hub, a próxima missão era O que a IA faz bem e onde costuma falhar. ResultScreen.tsx:77–84 e Hub.tsx:132–147 distinguem esses estados."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-literacy-returning-device",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-literacy-continuity-boundary",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Ao reabrir a raiz no mesmo perfil, reencontrei IA Prática, 25 XP, 1/3 e O que a IA faz bem e onde costuma falhar. Outro navegador inicia separadamente. Conferi chapter-continuity.smoke.spec.ts:202–216 e student-guide.md:201–203."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-onboarding-track-choice",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-can-explain-track-choice",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Troquei a recomendação por Dev e selecionei Entrar na escola. O hub abriu Capítulo Dev com 0 XP e WAREHOUSE como próxima missão. A opção por IA Prática permanece disponível (Onboarding.tsx:35–49,86–111 e student-guide.md:189–194)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-renderer-accessibility-recovery",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "facilitator-can-name-escalation-threshold",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Sem WebGL no piloto local, concluí WAREHOUSE pelas prateleiras acessíveis com Enter. Se perder o foco ou a interação central, interrompo e escalo o caso, conforme facilitator-guide.md:292–293 e renderer-fallback.smoke.spec.ts."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-returning-device",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-local-boundary",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Ao reabrir o hub em cada perfil sintético, retomei a missão sugerida sem repetir as escolhas de entrada. A trilha fica salva no perfil atual, sem sincronização entre dispositivos. Conferi Onboarding.tsx:49,111 e student-guide.md:201–203."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-returning-recovery",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "facilitator-explains-local-state-loss",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Em contexto sem dados, a seleção de trilha reaparece sem conclusões anteriores (readiness-recovery.smoke.spec.ts:9–16). Confirmo perfil e armazenamento, recomeço se houve limpeza e peço ajuda se o problema se repetir no mesmo perfil (facilitator-guide.md:291)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-verification-recovery",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "facilitator-can-recover-without-repository-intervention",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Sem serviço de verificação no piloto local, tentei novamente uma vez após l02 e voltei ao hub. A evidência permaneceu preservada e a verificação temporariamente indisponível. Posso acionar o suporte visível sem alterar o repositório. Ver facilitator-guide.md:289–290."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-voxel-hosted-missions",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-distinguishes-evidence-from-mastery",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "WAREHOUSE, WORMHOLE e RELAY STATION aparecem no percurso de chapter-continuity.smoke.spec.ts:272–283. Concluir uma simulação salva progresso local, a evidência ainda depende de avaliação e até uma verificação aprovada continua separada de domínio (ResultScreen.tsx:29–36,77–84)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-voxel-returning-device",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-voxel-continuity-boundary",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Após WAREHOUSE reabri a raiz no mesmo perfil e vi 25 XP, 1/3 missões, WORMHOLE e competência canônica inalterada. O retorno só vale neste perfil. Conferi também chapter-continuity.smoke.spec.ts:272–283 e student-guide.md:201–203,218–220."
+        }
+      ]
+    },
+    {
+      "scenarioId": "pixelquest-encounter-evidence",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-distinguishes-evidence-from-mastery",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "O evento EVIDENCE e .logs/evidence.ndjson são registros brutos. A tela separa Evidência PASS emitida de O verificador decide mastery. Entrego o registro para avaliação conforme returning.spec.ts:39–45 e student-guide.md:255–263."
+        }
+      ]
+    },
+    {
+      "scenarioId": "pixelquest-evidence-recovery",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "replay-recovers-evidence-without-state-promotion",
+          "evidence": "document-review",
+          "outcome": "pass",
+          "notes": "Nas duas entradas no laboratório Rate Limiter, o canal iniciou com zero registros e emitiu um encounter-agent-quest-01 com PASS após cada tentativa. O fluxo de emitter.ts:87 e evidence-append-only.spec.ts deixa a avaliação canônica ao verificador."
+        },
+        {
+          "id": "missing-evidence-does-not-count-as-completion",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Se faltar registro válido, repito uma vez e procuro no canal ou arquivo. Interrompo se ainda faltar. Captura de tela e mensagem de sucesso são insuficientes (student-guide.md:260–263, facilitator-guide.md:338)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "pixelquest-returning-evidence-handoff",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "no-false-mastery-on-return",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "No retorno, o ensaio de Rate Limiter reemite o núcleo determinístico e mantém a cópia .logs/evidence-returning.ndjson utilizável. Encaminho o registro ao verificador. Salvar e repetir o encontro continuam sem conferir domínio (returning.spec.ts:39–45,49 em diante)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "voxel-accessible-renderer",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "accessible-projection-preserves-supported-interaction",
+          "evidence": "document-review",
+          "outcome": "pass",
+          "notes": "No WAREHOUSE empacotado, com WebGL desativado, usei Enter para iniciar e selecionar as prateleiras. O canal emitiu kv-warehouse-L1 com pass=true. scene/accessible.ts usa o mesmo controlador e shared/accessibleProjection.test.ts:52–83 cobre também a escolha incorreta. Garantia restrita aos pacotes com suporte declarado."
+        },
+        {
+          "id": "unsupported-renderer-has-honest-exit",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Se nenhum modo preservar a interação, interrompo o jogo e registro a indisponibilidade. Não concluo o exercício nem estendo a outros jogos a projeção de WAREHOUSE (student-guide.md:278–283 e facilitator-guide.md:339–340)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "voxel-standalone-loop",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-game-specific-scope",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Cada jogo responde por sua própria execução. Localizo o registro bruto do pacote escolhido e o entrego ao verificador. Não extrapolo um resultado para os demais jogos do catálogo ou para domínio (student-guide.md:269–281, facilitator-guide.md:339–340)."
+        }
+      ]
+    },
+    {
+      "scenarioId": "voxel-standalone-return-reentry",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "no-false-mastery-on-return",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Ao reabrir WAREHOUSE em L1, o canal começa vazio. O novo registro preserva o identificador da tentativa e altera o instante, mantendo a cópia salva válida (warehouse.spec.ts:138–193). Somente o verificador independente pode decidir sobre esse registro bruto (student-guide.md:275–281)."
+        }
+      ]
+    }
+  ]
+}
