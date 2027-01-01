@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Mechanical pre-merge countersign gate (AID-2768; CEO decision AID-2763).
+"""Live --pr dispatches to github_review.py. See docs/sdlc/github-review.md.
+
+The previous contract below is retained for --context, historical replay and
+hermetic regression tests only. Live reviews never consult the old registry.
 
 Class F (merge without an independent pre-merge verdict — F1 #529, F2 #531,
 F3 #533) survived the post-hoc SDLC guard citation gate (AID-2318/AID-2428):
@@ -936,94 +939,16 @@ def evaluate(ctx, timeline, head, resolver, slug=None):
     return operative, producer_agent, countersign_agent, effective_session
 
 
-def fetch_prior_gate_passes(slug, head):
-    """§11 live collector (AID-5235): operative citations recorded by PRIOR
-    SUCCESSFUL countersign-gate workflow runs on THIS head.
-
-    GitHub Actions check-runs expose no output payload, so the prior verdict
-    is recovered from the prior runs' logs (the canonical PASS line). Only
-    head-attached tiers (pull_request / workflow_dispatch) can green a PR
-    head; the comment tier attaches to main HEADs and is filtered out by the
-    headSha match anyway. Transport failures raise (fail-closed upstream).
-    """
-    raw = gh_output([
-        "gh", "run", "list", "--workflow=countersign-gate.yml",
-        "--limit", "50", "--json", "databaseId,conclusion,headSha,event",
-    ])
-    runs = json.loads(raw)
-    if not isinstance(runs, list):
-        raise RuntimeError("gh run list returned %s, not a list" % type(runs).__name__)
-    seen = set()
-    out = []
-    for r in runs:
-        if not isinstance(r, dict):
-            continue
-        if (r.get("headSha") or "").lower() != (head or "").lower():
-            continue
-        if r.get("conclusion") != "success":
-            continue
-        if r.get("event") not in ("pull_request", "workflow_dispatch"):
-            continue
-        run_id = r.get("databaseId")
-        if not run_id:
-            continue
-        log = gh_output(["gh", "run", "view", str(run_id), "--log"])
-        for m in re.finditer(
-            r"countersign-gate: PASS — operative citation: (.+?) \(posted ([^)]+)\)",
-            log,
-        ):
-            key = (m.group(1).strip(), m.group(2).strip())
-            if key not in seen:
-                seen.add(key)
-                out.append({"citation": key[0], "postedAt": key[1],
-                            "sourceRunId": str(run_id)})
-    return out
-
-
 def run_gate(args):
     resolver = os.environ.get("SDLC_GUARD_AID_RESOLVER", "") or None
     slug = None  # set in live mode; hermetic GH verdict/binding checks fail closed
-    if args.context:
-        with open(args.context, "r", encoding="utf-8") as fh:
-            ctx = json.load(fh)
-        timeline = []
-        if args.timeline and os.path.exists(args.timeline):
-            with open(args.timeline, "r", encoding="utf-8") as fh:
-                timeline = decode_concat_json(fh.read())
-        head = args.head or ""
-    else:
-        if shutil.which("gh") is None:
-            print("ERROR: gh CLI is required for live mode", file=sys.stderr)
-            return 2
-        slug = repo_slug()
-        if not slug:
-            print("ERROR: cannot determine repository slug", file=sys.stderr)
-            return 2
-        prj = json.loads(
-            gh_output(
-                ["gh", "pr", "view", str(args.pr), "--json",
-                 "number,headRefOid,body,comments,mergedAt,state"]
-            )
-        )
-        ctx = prj
-        head = prj.get("headRefOid") or ""
-        raw = gh_output(
-            ["gh", "api", "repos/%s/issues/%s/timeline" % (slug, args.pr),
-             "--paginate"]
-        )
-        timeline = decode_concat_json(raw)
-        # §11 (AID-5235): recover the citations that previously greened THIS
-        # head from prior successful gate runs, so a deletion between runs is
-        # a DELETION ALERT, not a generic missing-citation red. Transport
-        # failure is fail-closed rc=2 (distinguishable, never 'absent').
-        try:
-            ctx["priorGatePasses"] = fetch_prior_gate_passes(slug, head)
-        except RuntimeError as exc:
-            print("ERROR: cannot read prior countersign-gate runs for head %s "
-                  "— deletion check unavailable, fail-closed: %s"
-                  % (head, exc), file=sys.stderr)
-            return 2
-
+    with open(args.context, encoding="utf-8") as fh:
+        ctx = json.load(fh)
+    timeline = []
+    if args.timeline:
+        with open(args.timeline, encoding="utf-8") as fh:
+            timeline = decode_concat_json(fh.read())
+    head = args.head or ""
     if not head:
         print("ERROR: no PR head SHA available (use --head in hermetic mode)", file=sys.stderr)
         return 2
@@ -1837,12 +1762,14 @@ def main():
     ap.add_argument("--print-citation", action="store_true",
                     help="print the operative citation line (merge door body)")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--expected-head", help="exact PR commit to validate")
     args = ap.parse_args()
 
     if args.self_test:
         sys.exit(self_test())
     if args.pr:
-        sys.exit(run_gate(args))
+        from github_review import live
+        sys.exit(live(args))
     if args.context:
         sys.exit(run_gate(args))
     ap.print_usage()

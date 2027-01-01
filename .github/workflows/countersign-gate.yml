@@ -1,102 +1,16 @@
 name: countersign-gate
 
-# Mechanical pre-merge countersign gate (AID-2768; CEO decision AID-2763).
-#
-# Class F (merge without an independent pre-merge verdict — F1 #529, F2 #531,
-# F3 #533, merged 94s after a guard HELD citing a VOID countersign) survived
-# the post-hoc SDLC guard citation gate: conventions (VOID/HELD comments) do
-# not contain a producer with a stale plan. This check makes class F
-# mechanically impossible: wired as a REQUIRED status check on main, GitHub
-# itself refuses `gh pr merge` while it is red or missing — for every actor,
-# including the producer on the shared credential (enforce_admins is on).
-#
-# Acceptance contract (scripts/countersign_gate_check.py, fail-closed):
-#   1. a PR COMMENT line 'Countersign: <AID|GH>-<n> verdict <ref> [head=<40-hex>]'
-#      (body citations never count — no posting time);
-#   2. the cited AID/GH resolves (SDLC_GUARD_AID_RESOLVER contract);
-#   3. the comment pins the FULL 40-hex CURRENT PR head (update-branch/new
-#      push breaks the pin -> red until a fresh independent countersign);
-#   4. the comment carries 'Provenance: agent=… task=… run=… session=…' and
-#      neither the citation's nor the producer's session= is a PLACEHOLDER
-#      (AID-4898: session=opencode_local passed form-only validation — audit
-#      AID-4897 §4; a placeholder is not a session, policy 2026-10-01);
-#   5. the countersign AGENT differs from the producer AGENT (earliest
-#      provenance trailer in the conversation; no trailer -> producer
-#      unattributed -> red — the F1/F2 shape);
-#   6. the operative citation is the chronologically LAST one (a producer
-#      self-cite after a valid QA countersign — the F3 pattern — is operative
-#      and fails);
-#   7. nothing supersedes it: no VOID/HELD marker in a later comment, no
-#      'reopened' event after it (containment close/reopen, case #535);
-#   8. SESSION ANCHOR (AID-4898): the citation's run= resolves in the run
-#      registry (PAPERCLIP_API_URL/TOKEN), has SUCCEEDED, and the effective
-#      session= matches one of its registered session ids. A mid-run
-#      countersign whose trailer session is a placeholder — or a
-#      hand-transcribed id with a typo — is anchored/corrected by a later
-#      provenance ADDENDUM (same agent/task/run, real session, no new
-#      'Countersign:' line; latest wins; pre-merge only in audit mode).
-#      Unconfigured registry credentials / transport / auth failures fail
-#      CLOSED.
-#      8c. RUN TEMPORAL WINDOW (AID-5235, incident AID-5233): the citation's
-#      createdAt must fall inside the cited run's [startedAt, finishedAt]
-#      (±120s). The incident's clone was posted 82 min AFTER the run closed;
-#      a countersign is an act of a LIVE run.
-#   9. VERDICT RESOLUTION (AID-5235, incident AID-5233): the verdict token
-#      must be a canonical comment id (Paperclip UUID for AID-, numeric GH
-#      comment id for GH-) that RESOLVES: the comment exists on the cited
-#      task's thread, is not deleted, and was created by the CITED RUN
-#      (createdByRunId == run=). Free-text verdicts ('GO') are rejected.
-#  10. TASK↔PR BINDING (AID-5235, incident AID-5233): the cited task's
-#      title/description must reference THIS PR number — the incident's
-#      citation cited AID-5061 (bound to PR #700) on PR #714/#704.
-#  11. DELETION ALERT (AID-5235, incident AID-5233): prior successful gate
-#      runs on the CURRENT head recorded the operative citation (recovered
-#      from the prior runs' logs); if it is no longer in the conversation,
-#      the gate reddens with a DELETION ALERT — the incident's citations
-#      were deleted ~5 min after greening the gate. A newer citation does
-#      not launder a deletion.
-#
-# Triggers — two tiers, same check-run name, DIFFERENT contracts (AID-3278):
-#   pull_request (opened/synchronize/reopened/ready_for_review): runs the
-#     workflow FROM THE PR (needed for dogfooding the introducing PR). A PR
-#     could weaken this copy in its own branch, but the merge door re-runs
-#     the gate live from main's script at merge time. This tier is the GATE:
-#     its check-run attaches to the PR head and red/green is the real,
-#     REQUIRED verdict that GitHub enforces.
-#   issue_comment (created, PRs only): runs the workflow FROM MAIN — the
-#     authoritative LOGIC — but is a VERDICT EMITTER, never a gate
-#     (AID-3278): the check-run of an issue_comment run natively attaches to
-#     main's HEAD (github.sha), never to the PR head, so a red conclusion
-#     only paints UNRELATED merge commits — cross-PR noise (evidence
-#     2026-09-28: 18 red countersign-gate check-runs from other PRs'
-#     comments on 7 distinct main HEADs contaminating push-run receipts;
-#     anchor run 36492377134, PR #547's guard comment vs main HEAD
-#     a02b1833 = PR #604's merge commit). This tier therefore evaluates the
-#     target PR with main's pinned logic, emits a STRUCTURED VERDICT (job
-#     summary + annotation) pinned to the exact evaluated head, and the job
-#     NEVER reddens main: gate violations and fail-closed evaluator errors
-#     (incl. self-test failures) are verdict values, not job conclusions.
-#     Enforcement is unchanged: the required check on the PR head is served
-#     by the pull_request tier, and scripts/merge_pr.sh re-runs this gate
-#     live at merge time. Comment-tier evaluations are serialized per PR
-#     (concurrency below) so racing parallel heartbeats (AID-2840) cannot
-#     interleave verdicts. Only raw runner/checkout infra failures can still
-#     redden main from this tier — an honest "CI itself is broken" signal.
-#   workflow_dispatch: manual backfill for open PRs — keeps classic
-#     red/green semantics (an intentional operator action; out of AID-3278
-#     scope).
-#
-# Merges go through scripts/merge_pr.sh (the single merge door), which
-# re-runs this gate live at merge time and requires this check-run green on
-# the head; raw `gh pr merge` is blocked in Claude runtimes by
-# .claude/hooks/guard-commands.sh and blocked by GitHub for everyone while
-# this required check is red/missing.
+# GitHub review contract in docs/sdlc/github-review.md.
+# PR events gate the PR head. Issue comments only report a verdict on main.
+# The merge door independently repeats the decision from trusted main.
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
   issue_comment:
-    types: [created]
+    types: [created, edited, deleted]
   workflow_dispatch:
     inputs:
       pr:
@@ -128,13 +42,11 @@ jobs:
         with:
           fetch-depth: 1
       - name: resolve PR number
+        env:
+          NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
         run: |
-          case "${{ github.event_name }}" in
-            pull_request)   echo "PR=${{ github.event.pull_request.number }}" >> "$GITHUB_ENV" ;;
-            issue_comment)  echo "PR=${{ github.event.issue.number }}" >> "$GITHUB_ENV" ;;
-            workflow_dispatch) echo "PR=${{ inputs.pr }}" >> "$GITHUB_ENV" ;;
-            *) echo "unsupported event ${{ github.event_name }}" >&2; exit 2 ;;
-          esac
+          [[ "$NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 2
+          echo "PR=$NUMBER" >> "$GITHUB_ENV"
       # AID-3278: on the comment tier a self-test failure is a fail-closed
       # VERDICT (see the emitter step below) — no verdict is trusted from a
       # broken evaluator, and main never gets a red check-run from another
@@ -142,7 +54,9 @@ jobs:
       - name: countersign gate self-test (synthetic violations must fail)
         id: csg_selftest
         continue-on-error: ${{ github.event_name == 'issue_comment' }}
-        run: python3 scripts/countersign_gate_check.py --self-test
+        run: |
+          python3 scripts/test_github_review.py
+          python3 scripts/countersign_gate_check.py --self-test
       - name: merge door self-test (§3 extraction vs the real endpoint shape)
         id: door_selftest
         continue-on-error: ${{ github.event_name == 'issue_comment' }}
@@ -156,12 +70,11 @@ jobs:
         continue-on-error: ${{ github.event_name == 'issue_comment' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          SDLC_GUARD_AID_RESOLVER: scripts/sdlc_aid_resolve.sh
-          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
-          PAPERCLIP_API_TOKEN: ${{ secrets.PAPERCLIP_API_TOKEN }}
+          AIDEVSCHOOL_REVIEW_KEYS: ${{ vars.AIDEVSCHOOL_REVIEW_KEYS }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set +e
-          python3 scripts/countersign_gate_check.py --pr "$PR" 2>&1 | tee gate-output.txt
+          python3 scripts/countersign_gate_check.py --pr "$PR" --expected-head "$EXPECTED_HEAD" 2>&1 | tee gate-output.txt
           rc="${PIPESTATUS[0]}"
           echo "GATE_RC=$rc" >> "$GITHUB_ENV"
           exit "$rc"

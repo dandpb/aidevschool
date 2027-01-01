@@ -334,7 +334,18 @@ run_checks() {
     case "$pr_author_type" in Bot) is_bot=1 ;; esac
     case "$pr_author_login" in *"[bot]"|"app/"*) is_bot=1 ;; esac
     case "$pr_author_is_bot" in true|True) is_bot=1 ;; esac
-    if [ "${#authority_paths[@]}" -gt 0 ] || [ "$is_bot" -eq 1 ]; then
+    # Real GitHub PRs must satisfy the same live signature/review gate.
+    # Historical hermetic fixtures retain their original citation checks.
+    if [ -n "${GITHUB_EVENT_PATH:-}" ] && [ -z "${SDLC_PR_CONTEXT_FILE:-}" ] && [ -z "${SDLC_COUNTERSIGN_FILE:-}" ]; then
+      if [ "${#authority_paths[@]}" -gt 0 ] || [ "$is_bot" -eq 1 ] || [ "$ctx_rc" -ne 0 ]; then
+        local live_pr live_head
+        live_pr="$(jq -er '.pull_request.number' "$GITHUB_EVENT_PATH")" || return 1
+        live_head="$(jq -er '.pull_request.head.sha' "$GITHUB_EVENT_PATH")" || return 1
+        if ! python3 scripts/countersign_gate_check.py --pr "$live_pr" --expected-head "$live_head"; then
+          violations+=("countersign: independent GitHub review missing or invalid")
+        fi
+      fi
+    elif [ "${#authority_paths[@]}" -gt 0 ] || [ "$is_bot" -eq 1 ]; then
       local cs_scope
       if [ "${#authority_paths[@]}" -gt 0 ]; then
         cs_scope="${#authority_paths[@]} process-authority path(s): ${authority_paths[0]}"
