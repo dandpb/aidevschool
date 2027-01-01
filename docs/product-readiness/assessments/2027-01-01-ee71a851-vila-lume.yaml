@@ -1,0 +1,33 @@
+schemaVersion: 1
+assessmentId: 2027-01-01-ee71a851-vila-lume
+assessorContext: independent-readiness-review
+verifiedAt: '2027-01-01T18:43:09Z'
+revalidateBy: '2027-01-31'
+gitSha: ee71a851481c349d6595a70dbaa66ef31a91ae1a
+decisions:
+- useCaseId: literacy-standalone-first-lesson
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T18:43:08Z-literacy-happy-path-mixed-ee71a851
+  - 2027-01-01T18:43:08Z-literacy-resume-mixed-ee71a851
+  - 2027-01-01T18:43:08Z-literacy-retry-mixed-ee71a851
+- useCaseId: literacy-standalone-corridor-mod01-03
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T18:43:08Z-literacy-corridor-gate-retry-mixed-ee71a851
+  - 2027-01-01T18:43:08Z-literacy-corridor-grandfathered-return-mixed-ee71a851
+  - 2027-01-01T18:43:08Z-literacy-corridor-happy-path-mixed-ee71a851
+  - 2027-01-01T18:43:08Z-literacy-corridor-resume-mid-module-mixed-ee71a851
+  - 2027-01-01T18:43:08Z-literacy-corridor-review-window-mixed-ee71a851
+- useCaseId: os-literacy-guided-mission
+  outcome: pass
+  grantedTier: customer-ready
+  reasons: []
+  resultRunIds:
+  - 2027-01-01T18:43:08Z-os-literacy-hosted-mission-mixed-ee71a851
+  - 2027-01-01T18:43:08Z-os-literacy-returning-device-mixed-ee71a851
+  - 2027-01-01T18:43:08Z-os-verification-recovery-mixed-ee71a851

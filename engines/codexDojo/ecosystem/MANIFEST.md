@@ -4,6 +4,10 @@
 
 The required countersign and the live merge check enforce [independent GitHub review](../../../docs/sdlc/github-review.md) on the current PR head.
 
+The Vila Lume [standalone verifier](../../../learner/gate/netlify-functions/README.md)
+binds one independently evaluated structured attempt to each public lesson receipt.
+Free text stays local. The application records completion only.
+
 ## Purpose
 
 AI DevSchool democratizes AI knowledge and application through short,

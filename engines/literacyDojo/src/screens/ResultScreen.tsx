@@ -139,7 +139,7 @@ export function ResultScreen({
           de <strong>competência verificada</strong>.{" "}
           {hosted
             ? "A evidência seguirá para verificação independente, mas este fluxo não altera o estado canônico."
-            : "Ela depende de uma verificação independente, que ainda não faz parte deste aplicativo."}
+            : "O recibo abaixo avalia uma tentativa estruturada. As respostas em texto livre ficam no aparelho."}
         </p>
       </div>
 
@@ -148,9 +148,9 @@ export function ResultScreen({
         {verifying && <p>Enviando evidência estruturada para verificação independente…</p>}
         {receipt && (
           <p>
-            <strong>Recibo independente: {receipt.verdict}</strong>. Ele corresponde à tentativa{" "}
-            {receipt.attempt_id}. A lição continua concluída somente neste aparelho; este recibo não
-            altera domínio canônico.
+            <strong>Recibo independente: {receipt.verdict}</strong>. Atividade {receipt.activity_id}
+            , tentativa {receipt.attempt_id}. A lição continua concluída somente neste aparelho;
+            este recibo não altera domínio canônico.
           </p>
         )}
         {verificationError && (
@@ -166,7 +166,9 @@ export function ResultScreen({
             </button>
           </>
         )}
-        {!summary.evidenceRecord && <p>Nenhuma tentativa aprovada disponível para verificação.</p>}
+        {!summary.evidenceRecord && (
+          <p>Nenhuma tentativa estruturada aprovada disponível para verificação.</p>
+        )}
       </div>
 
       {lesson.id === MAP_INITIAL_LESSON_ID && summary.nextLessonId && (
