@@ -23,7 +23,10 @@ The server validates the envelope, lesson version, activity, skills and answer
 IDs against the compiled curriculum. It uses the independent bridge evaluator
 for choice, sort, missing context, output comparison, safety classification
 and rubric review. The standalone client requires all missing-context checks
-and compares check values with strict types. Its SHA-256 digest covers the
+and compares check values with strict types. Empty choices, multiple answers
+on single-select activities and incomplete classifications or rubrics fail.
+Sort activities require a permutation, except for the existing l02-a3 v4
+contract which accepts four correct positions out of five. Its SHA-256 digest covers the
 stable evidence fields except timestamp, matching the browser.
 
 A receipt covers the identified attempt only. Free text requires independent

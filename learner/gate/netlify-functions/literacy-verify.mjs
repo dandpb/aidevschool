@@ -62,14 +62,24 @@ function knownIds(activity, answer) {
   const subset = (ids, items) => Array.isArray(ids) && new Set(ids).size === ids.length
     && ids.every(id => items.some(item => item.id === id));
   switch (type) {
-    case "choice": return subset(answer.optionIds, data.options);
-    case "sort": return subset(answer.orderedIds, data.items);
+    case "choice":
+      // Mirror the public radio or checkbox control before scoring.
+      return subset(answer.optionIds, data.options) && answer.optionIds.length > 0
+        && (data.multiSelect === true || answer.optionIds.length === 1);
+    case "sort":
+      // The existing l02-a3 v4 contract explicitly accepts a 4/5 prefix.
+      return subset(answer.orderedIds, data.items)
+        && (answer.orderedIds.length === data.items.length || activity.id === "l02-a3");
     case "missing_context": return subset(answer.contextIds, data.contextOptions);
     case "output_comparison":
       return subset(answer.criterionIds, data.criteria)
         && data.outputs.some(output => output.id === answer.outputId);
-    case "safety_classification": return subset(Object.keys(answer.labels ?? {}), data.items);
-    case "rubric_review": return subset(Object.keys(answer.verdicts ?? {}), data.criteria);
+    case "safety_classification":
+      return Object.keys(answer.labels ?? {}).length === data.items.length
+        && subset(Object.keys(answer.labels), data.items);
+    case "rubric_review":
+      return Object.keys(answer.verdicts ?? {}).length === data.criteria.length
+        && subset(Object.keys(answer.verdicts), data.criteria);
     default: return false;
   }
 }
