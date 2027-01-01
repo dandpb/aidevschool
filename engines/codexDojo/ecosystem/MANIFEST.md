@@ -55,7 +55,11 @@ The system is not a theory archive. Every cycle must create useful artifacts: co
 | `docs/design/teaching-game-contract.md` | Canonical cross-engine teaching-game contract (evidence schema, verifier handoff, review-slice flow) shared by pixelDojo and voxelDojo; wins on conflict with engine docs. |
 | `docs/design/polyglot-arena/` | Demoted design material for the polyglot evolution arena; was `engines/polyglotEvolutionArena/` at `proposal` status. The runnable comparison seams now live in shared curriculum tooling, not a separate engine. |
 | `docs/` | Existing polyglot MiniMax and OpenClaw documentation. |
-| `docs/curso/` · `.agents/skills/workflow-lab-*` | Curso offline de engenharia de IA, caso CSV executável e laboratório cumulativo com dez workflows. O skill pack separa Build, Verify independente e Maintain; resultados publicados apontam para evidência durável e não alegam aprendizado humano. |
+| `.claude/skills/ai-native-sdlc/SKILL.md` | Engineering changes follow owner-approved plans, executable proof, independent review and the merge protocol in `docs/sdlc/README.md`. |
+| `.claude/skills/threejs-dojo/SKILL.md` · `.claude/skills/threejs-dojo-coverage/SKILL.md` | One playable concept or a programming-track batch. Each game requires evidence and independent review. A separate reviewer checks batch coverage. |
+| `engines/miniMaxEvolutionEngine/.claude/skills/agora-continuum/SKILL.md` | Tutoring, learner attempts and implementation eligibility. The independent learner gate owns mastery decisions. |
+| `dev-workflow-claude/.claude/skills/novo-workflow/SKILL.md` · `dev-workflow-claude/.claude/skills/auditar-workflows/SKILL.md` · `dev-workflow-claude/.claude/skills/verificar-workflow/SKILL.md` | Node demo library. Creation and maintenance preserve reproducible evidence for an independent verdict. |
+| `docs/curso/` · `.agents/skills/workflow-lab-build/SKILL.md` · `.agents/skills/workflow-lab-verify/SKILL.md` · `.agents/skills/workflow-lab-maintain/SKILL.md` | Offline AI engineering course, executable CSV example and cumulative Python Workflow Lab with ten workflows. Maintenance follows independent verification. Published results require durable evidence and do not establish human learning. |
 | `learner/` | Canonical learner-state substrate; single source of truth for all engines. |
 | `.mavis/` | Derived learning-state view generated from `learner/learning_state.yaml`. |
 | `engines/miniMaxEvolutionEngine/.claude/commands/devschool/` | Phase commands for Claude Code orchestration. |

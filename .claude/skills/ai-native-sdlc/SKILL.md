@@ -1,108 +1,28 @@
 ---
 name: ai-native-sdlc
-description: >-
-  Run every engineering change in this repo through the AI-native SDLC loop
-  (intent → spec → plan → build → verify → review → ship → maintain), where each
-  stage ends by committing an artifact the next stage reads. Use when starting
-  any feature, bugfix, refactor, engine change, curriculum/learner change, or
-  when the user says "implement", "fix", "build", "add", "refactor", "follow the
-  SDLC playbook", or assigns a development task. Also use when reviewing a diff
-  or deciding whether work is done. Not for pure Q&A or read-only exploration.
+description: "Use when implementing or reviewing an AiDevSchool feature, fix, refactor, engine, curriculum or learner change, following the SDLC playbook or checking readiness to ship. Do not use for pure Q&A or read-only exploration."
 ---
 
-# AI-Native SDLC loop (aidevschool)
+# AiDevSchool SDLC
 
-Source playbook: https://claude.com/blog/the-ai-native-sdlc-playbook
-Local adaptation: `docs/sdlc/README.md` · templates: `docs/sdlc/templates/`
+## Quick start
 
-Core idea: **code is no longer the bottleneck — plan, review, and governance
-are.** So the loop is artifact-driven: every stage ends by committing a file the
-next stage can read, and human/owner attention concentrates at the gates
-between stages, not inside them.
+Resume from the last accepted artifact. Use `docs/sdlc/README.md` and `docs/sdlc/templates/`. Commit each stage's files under `intent/<change-id>/` where applicable and record evidence in the task or PR. Use `YYYY-MM-DD-<slug>` or `AID-<n>-<slug>` for Paperclip.
 
-```
-intent.md → spec.md → plan.md → diff+tests → review (REVIEW.md) → ship → monitor
-    ↑__________________________________________________________________________|
-```
+## Instructions
 
-## When a task arrives (Paperclip issue, user request, incident)
+1. **Intent.** In `intent.md` record the problem, outcome, affected users and systems, constraints and open questions. Link existing issue text instead of copying it. Obtain owner acceptance.
+2. **Design.** Check root and target `AGENTS.md` and `CLAUDE.md` plus relevant `docs/design/` contracts. Record requirements, design, answers and unresolved conflicts in `spec.md`. Resolve flagged concerns with the owner and get the spec accepted.
+3. **Plan and build.** In `plan.md` give paths, sequence, risks, exclusions and exact proof commands with expected results. Obtain plan acceptance before implementing. Update the plan with deviations. For fixes, record a failing test first and make it pass unchanged. Keep shared curriculum and learner data at the root. Follow the manifest rule in `AGENTS.md` for prompt, roadmap, gate, memory and coverage changes.
+4. **Verify.** Run the target engine's checks from `AGENTS.md` and the planned proof. Attach real output. A separate fresh-context verifier must compare the diff with the plan and report a verdict with evidence. Mastery requires a learner attempt and independent verification under the declared gate, executable for programming and ADR-0004 for Level 0.
+5. **Review and ship.** Apply `REVIEW.md` to every diff and run `/simplify` and apply its recommendations before committing. Record the verdict, commit and ship decision. Use the receipt template, including first-hand clean-tree proof in `_default` before marking Paperclip done. Require owner approval for merge and production. Follow `docs/sdlc/github-review.md`. Require independent GitHub approval and successful `countersign-gate` and `SDLC guardrails (diff)` checks on the current head. Run `./scripts/merge_pr.sh` from the repository root on an up-to-date main branch. If this checkout lacks the wrapper or its policy, stop before merging and report the missing prerequisite.
+6. **Maintain.** Monitoring findings, repeated mistakes and incidents start a new `intent.md`. Add regression coverage or a checklist for incident fixes. Document recurring corrections in the project's canonical instructions.
 
-1. Classify the trigger: idea → start at Plan. Incident/monitoring finding →
-   write `intent.md` first (Stage 6 feeds Stage 1). Small bounded fix (< ~20
-   lines, one engine, no learner/curriculum contract change) → you may collapse
-   intent+spec+plan into one short `plan` block inside the task comment, but the
-   verify and review stages below are NEVER skipped.
-2. Pick the change-id: `YYYY-MM-DD-<slug>` (reuse the Paperclip identifier when
-   one exists, e.g. `AID-394-<slug>`).
+## Troubleshooting
 
-## Stage 1 — Plan: capture intent
+If proof fails, return to the failing change and verify again. Report missing acceptance, evidence or independent review as pending. Respect `.claude/settings.json` hooks. Overrides for test or generated-file edits require explicit owner approval recorded in the task. Never force-push.
 
-Write `intent/<change-id>/intent.md` from the template. Content: problem,
-proposed outcome, affected users/systems (which engines, curriculum, learner),
-constraints, open questions. If the Paperclip issue already contains all of
-this, link/quote it in the file instead of rewriting — one source of truth.
+## Examples
 
-Gate: owner (user or CEO agent) accepts or rejects the intent.
-
-## Stage 2 — Design: one-pass requirements + spec
-
-Read the accepted `intent.md` plus the repo's living policy — `AGENTS.md`,
-root `CLAUDE.md`, the target engine's `AGENTS.md`/`CLAUDE.md`, and
-`docs/design/` contracts — then produce `intent/<change-id>/spec.md`:
-requirements + design in a single pass, with **flagged concerns** (places where
-policies conflict or the design is uncertain). Answer or carry forward every
-open question from the intent.
-
-Gate: owner works through flagged concerns, then accepts the spec.
-
-## Stage 3 — Build: plan first, then code
-
-1. Write `intent/<change-id>/plan.md`: files that change (real paths), order of
-   work, risks, and the **proof** (the exact commands + expected results that
-   will demonstrate the change works — see AGENTS.md COMMANDS for the right
-   ones per engine).
-2. Interrogate the plan: what could this break? which step is riskiest? what
-   did you choose NOT to do? Iterate until an engineer who never saw this
-   conversation could implement from the plan alone.
-3. Implement. When implementation departs from the plan, update `plan.md` in
-   the same change.
-4. Institutional knowledge goes in files, not chat: a mistake corrected twice
-   becomes a line in `CLAUDE.md`/`AGENTS.md`.
-
-## Stage 4 — Test: the session verifies itself
-
-- **Feedback loop:** run the engine's lint/test/build (from AGENTS.md COMMANDS)
-  and paste the real output. A task is not done until its stated proof passes.
-- **Bug fixes:** write the failing test first, commit/record it, then make it
-  pass WITHOUT editing the test (a hook blocks test-file edits; override only
-  with explicit owner approval — see `docs/sdlc/README.md`).
-- **Producer ≠ verifier (repo golden rule):** before reporting done, get a
-  fresh-context verification (separate subagent/issue) that checks the diff
-  against `plan.md` and reports pass/fail with evidence. The producer never
-  verifies its own work.
-- **Learning-gate rule:** anything touching curriculum/learner keeps
-  attempt + independent evidence before `mastered`.
-
-## Stage 5 — Deploy: review then ship
-
-- Run the `/simplify` pass on the diff (repo rule 5), apply recommendations,
-  then prepare the commit/PR.
-- Every diff gets the `REVIEW.md` passes (correctness vs plan, tests/evidence,
-  conventions, security). Findings are advisory: a human/code owner still
-  approves merges and any production-facing ship.
-- Hooks are the hard gates: protected generated paths are uneditable, tests
-  can't be weakened mid-fix, force-push is blocked (`.claude/settings.json`).
-
-## Stage 6 — Maintain: close the loop
-
-- Monitoring results, repeated mistakes, incident findings, and post-mortems
-  re-enter the loop as a NEW `intent.md` (never as a drive-by patch).
-- When a fix ships for a real incident, add a regression test or checklist
-  entry so the same class of failure is caught automatically next time.
-
-## Done-rule (all stages)
-
-A stage is done only when its artifact is committed/recorded where the next
-stage reads it: `intent.md` → `spec.md` → `plan.md` → diff+tests+outputs →
-review verdict → ship record → new intent. If you cannot name the artifact you
-just produced, the stage is not done.
+- A bounded one-engine fix under roughly 20 lines with no learner or curriculum contract change can combine intent, spec and plan into one accepted task block. Keep verification and review.
+- A two-line change to a mastery condition affects the contract. Use the full path, including the manifest and gate-specific proof.

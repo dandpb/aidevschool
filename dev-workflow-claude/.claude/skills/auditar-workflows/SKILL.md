@@ -1,23 +1,20 @@
 ---
 name: auditar-workflows
-description: Audita a biblioteca de workflows reexecutando o bloco "Como reproduzir" de cada RESULTADO.md. Use quando pedirem para checar se os fluxos ainda funcionam, após mexer em qualquer demo ou comando, antes de atualizar a página, ou em manutenção periódica.
+description: "Use quando pedirem a auditoria da biblioteca dev-workflow-claude ou após mudar demo, comando ou página. Não use para aprovar um fluxo individual, tarefa de verificar-workflow."
 ---
 
 # Auditar a biblioteca de workflows
 
-1. Rode `node tools/auditar-workflows.mjs` a partir de `dev-workflow-claude/`.
-2. **Exit 0** — nada a fazer; cole o relatório na resposta e pare.
-3. Para cada **FALHA**, leia o `RESULTADO.md` do fluxo, reexecute o bloco linha a
-   linha e classifique a causa:
-   - **demo quebrou** (código/teste) → conserte a causa raiz no `demo/`;
-   - **evidência desatualizada** (números mudaram de verdade) → reexecute o fluxo
-     e atualize o `RESULTADO.md` com a saída nova — nunca edite números na mão;
-   - **bloco frágil** (caminho absoluto, dependência de estado externo) → conserte
-     o bloco, mantendo-o dentro da regra 2 do `CLAUDE.md`.
-4. Depois de consertar, rode a auditoria de novo até exit 0 e peça o veredito à
-   skill `verificar-workflow` — produtor ≠ verificador vale para manutenção também.
-5. Se um número citado na página mudou, aplique a regra 5 do `CLAUDE.md`
-   (atualize a linha da tabela e o card do fluxo com a saída nova).
+## Instruções
 
-Nunca: fabricar saída, enfraquecer o bloco de reprodução para ele passar, ou
-remover ressalvas registradas pelo verificador.
+Em `dev-workflow-claude/`, com Node e `/bin/bash`, rode `node tools/auditar-workflows.mjs`. Em clone novo, primeiro restaure os históricos com `bash tools/restaurar-git-demos.sh`. Se a primeira auditoria passar (exit 0), entregue o relatório.
+
+## Erros
+
+1. Para cada FALHA, reexecute `## Como reproduzir` linha a linha na mesma raiz. Consulte o `RESULTADO.md` do fluxo ou `exemplo-pratico/README.md`.
+2. Corrija a causa no `demo/`, refaça a execução se a evidência envelheceu ou repare o bloco frágil conforme a regra 2 do `CLAUDE.md`. Preserve o estado anterior, as verificações e as ressalvas.
+3. Após correções, audite até exit 0 e peça veredito independente a `verificar-workflow`. Se faltar ambiente, informe o bloqueio e a saída real. Só atualize tabela e card das Partes 11/12 com resultados verificados e audite a página alterada.
+
+## Exemplos
+
+Um caminho `/home/ana/…` quebra a reprodução. Torne-o relativo à raiz e repita o teste. Se a contagem mudou, substitua a saída pela nova execução integral, sem editar números à mão.
