@@ -6,10 +6,7 @@ name: Readiness re-grant factory
 # `independent-readiness-review`), never merges (single-writer CEO), and a
 # candidate with producer-only defects is reported, not granted (exit 3).
 # B1 (AID-1359): a PR opened with GITHUB_TOKEN emits no pull_request/push
-# events (GitHub recursion guard), so it is born without CI. The Paperclip
-# watchdog (AID-1357 carrier) closes+reopens it with the agent credential to
-# trigger pull_request[reopened]; a PR with no checks after 45 min is closed
-# with a §recusa reason so the dedupe label is freed again.
+# events. If CI is missing, the maintainer must reopen it before review.
 #
 # AID-1669 (hardening R6): `workflow_dispatch` drills the exact production
 # path so the factory's maiden effective run is never the first real stale
@@ -322,19 +319,10 @@ jobs:
             echo
             echo "**The bot does NOT merge** (branch protection + single-writer CEO)."
             echo
-            echo "**B1:** this PR was opened with GITHUB_TOKEN, so it triggers no CI events"
-            echo "(GitHub recursion guard). The Paperclip watchdog closes+reopens it with the"
-            echo "agent credential to fire \`pull_request[reopened]\` and let required checks"
-            echo "report. If no checks report after 45 minutes, the watchdog closes it with a"
-            echo "§recusa reason to free the dedupe label."
+            echo "If this bot PR has no CI, a maintainer must reopen it before review."
+            echo "Follow docs/sdlc/github-review.md for independent approval and merge."
             echo
             echo "### Producer registration (AID-3127)"
-            echo
-            echo "The trailer below registers the PRODUCER agent at origin: countersign-gate"
-            echo "§5 (AID-2768) attributes the producer by the earliest 'Provenance:' trailer"
-            echo "in the conversation, PR body first — so a factory PR is never born"
-            echo "'producer unattributed' (gap AID-3121/PR #597, manual unblock AID-3124)."
-            echo "The QA countersign must come from a distinct agent (e.g. qa-lead)."
             echo
             echo "Provenance: agent=readiness-regrant-factory task=AID-1357 run=gha-${{ github.run_id }} session=gha-${{ github.run_id }}.attempt${{ github.run_attempt }}"
           } > pr-body.md

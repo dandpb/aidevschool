@@ -1,5 +1,7 @@
 # AI-Native SDLC — AiDevSchool adaptation
 
+> **Regra vigente desde 01/01/2027.** A [revisão independente no GitHub](github-review.md) substitui as instruções de aprovação via Paperclip, registro de execução e protocolo de contingência de merge descritos no histórico abaixo. Use exclusivamente `scripts/merge_pr.sh`.
+
 Source: [The AI-Native SDLC playbook](https://claude.com/blog/the-ai-native-sdlc-playbook)
 (Anthropic, 2026-08-21). This document adapts it to this repo and to how work
 arrives here (Paperclip issues driven by agents, with the human owner at the
