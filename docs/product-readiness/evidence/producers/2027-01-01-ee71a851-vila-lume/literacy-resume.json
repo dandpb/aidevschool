@@ -1,0 +1,29 @@
+{
+  "artifacts": [
+    {
+      "path": "engines/literacyDojo/playwright/vertical-slice.spec.ts",
+      "sha256": "45e53c9d3c0d9b36ca44b5b1e69c2bcbeba1a5ea4c51c766359b112b6e4bf73c"
+    },
+    {
+      "path": "engines/literacyDojo/src/adapters/indexedDbProgressRepository.ts",
+      "sha256": "a68977d9ba1fb8653a5d794d20cffa6bed2f353183ce26785fb5fb306e0a34f0"
+    }
+  ],
+  "assertions": [
+    {
+      "evidence": "playwright",
+      "id": "same-device-progress-resumes",
+      "outcome": "pass"
+    }
+  ],
+  "executedAt": "2027-01-01T18:40:33Z",
+  "executor": "automated",
+  "gaps": [],
+  "gitSha": "ee71a851481c349d6595a70dbaa66ef31a91ae1a",
+  "manualFingerprint": "63d81c0960c54ed315306959bf663a689c1713854d95f9dcbeec5c5297c831ad",
+  "outcome": "pass",
+  "runId": "2027-01-01T18:40:33Z-literacy-resume-ee71a851",
+  "scenarioId": "literacy-resume",
+  "schemaVersion": 1,
+  "sourceFingerprint": "a05e742bdfc0867b273e4439976d70b76841f523a06bdb939f552b19042d4ee4"
+}

@@ -2,6 +2,11 @@ import type { LiteracyEvidenceRecord } from "./evidence";
 
 export const INDEPENDENT_VERIFIER_SOURCE = "independent-literacy-verifier";
 
+// Free text needs separate semantic judgment and stays on the device.
+export function canVerifyAttempt(record: LiteracyEvidenceRecord): boolean {
+  return record.pass && record.answer !== undefined && !("values" in record.answer);
+}
+
 export type LiteracyVerificationReceipt = {
   verdict: "PASS" | "FAIL";
   context_isolated: true;

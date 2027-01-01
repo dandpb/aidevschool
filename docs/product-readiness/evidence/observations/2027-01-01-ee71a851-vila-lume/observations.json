@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "observerContext": "independent-readiness-observer",
+  "gitSha": "ee71a851481c349d6595a70dbaa66ef31a91ae1a",
+  "observedAt": "2027-01-01T18:43:08Z",
+  "scenarios": [
+    {
+      "scenarioId": "literacy-corridor-gate-retry",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-retry-without-internal-language",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "No primeiro desafio, o erro abriu o feedback, Pedir dica e Tentar novamente. Corrigir a resposta levou a Desafio concluído. A lição l03 continuou concluída e l04 permaneceu bloqueada até a aprovação. A explicação da nova tentativa em student-guide.md:135 confirma que o aluno não perde o progresso."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-corridor-grandfathered-return",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": []
+    },
+    {
+      "scenarioId": "literacy-corridor-happy-path",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-names-next-action-after-cp-03",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "O encerramento do desafio 3 mostrou duas escolhas claras na captura do DOM, continuar para Segurança e aplicação ou voltar amanhã para revisão. O botão de avançar abriu l12. Revi o fluxo de cada um dos três desafios com estados de entrada preparados."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-corridor-resume-mid-module",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": []
+    },
+    {
+      "scenarioId": "literacy-corridor-review-window",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-distinguishes-review-from-new-content",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Observei Revisão pendente e Revisar agora em separado na Home. A abertura sinalizou a revisão da lição. Os registros de revisão e os prazos de 1, 7 e 21 dias foram conferidos com vencimentos simulados, conforme corridor.spec.ts:172–239."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-happy-path",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-can-name-next-action",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Após três acertos em l02, li o recibo PASS da atividade l02-a3, tentativa att-000003. O texto separou progresso neste aparelho e competência. Avancei para O que a IA faz bem e onde costuma falhar e reencontrei a mesma lição após recarregar."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-resume",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-device-boundary",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Após recarregar com os dados do perfil preservados, a aplicação retornou à introdução da lição seguinte. O aviso em ProgressScreen.tsx:245–246 explica que limpar os dados ou mudar de perfil afeta o histórico e oferece uma cópia JSON."
+        }
+      ]
+    },
+    {
+      "scenarioId": "literacy-retry",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-retry",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Com a primeira resposta incorreta, pedi a dica sobre a origem dos números e tentei de novo sem assistência. Após a correção e o restante de l02, recebi PASS para l02-a3 na tentativa att-000004. Avancei para Sua primeira conversa com uma IA e a introdução reapareceu após recarregar."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-literacy-hosted-mission",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-can-state-result-and-next-action",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Concluí as três atividades da l02 hospedada. O host exibiu 25 XP locais e zero competências canônicas. Ao voltar ao hub, a missão seguinte era O que a IA faz bem e onde costuma falhar."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-literacy-returning-device",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "learner-understands-literacy-continuity-boundary",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Ao reabrir a raiz no mesmo perfil, o hub preservou IA Prática, 25 XP e 1/3 missões, com l03 como próximo passo. O texto Salva neste dispositivo e student-guide.md:201–203 delimitam a continuidade ao perfil local."
+        }
+      ]
+    },
+    {
+      "scenarioId": "os-verification-recovery",
+      "outcome": "pass",
+      "gaps": [],
+      "assertions": [
+        {
+          "id": "facilitator-can-recover-without-repository-intervention",
+          "evidence": "observation",
+          "outcome": "pass",
+          "notes": "Sem serviço de verificação no piloto estático, usei Tentar verificação novamente uma vez e voltei ao hub. A evidência permaneceu preservada e a verificação temporariamente indisponível, sem alteração de competência. A tela indicou os canais de ajuda. Não precisei intervir nos dados."
+        }
+      ]
+    }
+  ]
+}
