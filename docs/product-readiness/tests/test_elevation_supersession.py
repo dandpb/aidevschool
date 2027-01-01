@@ -7,6 +7,7 @@ from readiness_test_support import register_tools_package
 
 register_tools_package()
 
+from product_readiness_tools.evaluate import latest_assessment
 from product_readiness_tools.load import load_domain
 from product_readiness_tools.models import (
     Assessment,
@@ -26,7 +27,6 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 READINESS_ROOT = REPO_ROOT / "docs" / "product-readiness"
 
 ELEVATED_USE_CASE = UseCaseId("dojotoday-daily-guidance")
-LATEST_ASSESSMENT_ID = AssessmentId("2026-10-20-8a5c9d25-regrant-v113")
 
 
 def _pre_bump_assessment(domain_runs: tuple, decision: ReadinessDecision) -> Assessment:
@@ -95,8 +95,9 @@ def test_tier_bump_without_regrant_fails_closed_on_latest_decision() -> None:
         assert wrong_tier == ()
         return
     assert len(wrong_tier) == 1
-    assert str(LATEST_ASSESSMENT_ID) in wrong_tier[0]
-    assert ELEVATED_USE_CASE in wrong_tier[0]
+    latest = latest_assessment(domain, use_case)
+    assert latest is not None
+    assert wrong_tier[0] == f"assessment {latest.assessment_id} grants the wrong tier for {ELEVATED_USE_CASE}"
 
 
 def test_superseded_decisions_keep_outcome_tier_coherence() -> None:

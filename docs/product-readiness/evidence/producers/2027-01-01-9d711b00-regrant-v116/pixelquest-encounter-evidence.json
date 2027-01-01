@@ -1,0 +1,25 @@
+{
+  "artifacts": [
+    {
+      "path": "engines/pixelDojo/pixel-quest/playwright/pixel-quest.spec.ts",
+      "sha256": "6ca95cb53f241bea00f375d2bfb319fcf062c0486812389f7c14bd4033ba0cee"
+    }
+  ],
+  "assertions": [
+    {
+      "evidence": "playwright",
+      "id": "encounter-emits-valid-raw-evidence",
+      "outcome": "pass"
+    }
+  ],
+  "executedAt": "2027-01-01T15:58:13Z",
+  "executor": "automated",
+  "gaps": [],
+  "gitSha": "9d711b00df6cbdbc146b83d65c8e8227596bd90b",
+  "manualFingerprint": "c021d2406fa5311878e12d76dcaaa0c247be8d1b7c9a385638c9dad98575067f",
+  "outcome": "pass",
+  "runId": "2027-01-01T15:58:13Z-pixelquest-encounter-evidence-9d711b00",
+  "scenarioId": "pixelquest-encounter-evidence",
+  "schemaVersion": 1,
+  "sourceFingerprint": "fb479537c01a46bc2055de4df5ee681cebd29fa55d5e64180a30cd4aa5824fbc"
+}

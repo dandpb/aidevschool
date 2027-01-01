@@ -1,0 +1,25 @@
+{
+  "artifacts": [
+    {
+      "path": "engines/miniTown/README.md",
+      "sha256": "889415e108b28bd7160961387970e6f2535f3c88b54baf37ae2f53c30f612645"
+    }
+  ],
+  "assertions": [
+    {
+      "evidence": "playwright",
+      "id": "town-renders-and-advances",
+      "outcome": "pass"
+    }
+  ],
+  "executedAt": "2027-01-01T15:57:05Z",
+  "executor": "automated",
+  "gaps": [],
+  "gitSha": "9d711b00df6cbdbc146b83d65c8e8227596bd90b",
+  "manualFingerprint": "3bcbd6c38ceea61bb999c9d395e381aca7d42446d216b36982bf056a7910d37b",
+  "outcome": "pass",
+  "runId": "2027-01-01T15:57:05Z-minitown-explore-only-9d711b00",
+  "scenarioId": "minitown-explore-only",
+  "schemaVersion": 1,
+  "sourceFingerprint": "aba241c1e84f9dfcef2c48372b03775097b127c15311a964f4d9711751b8e6b9"
+}

@@ -1,0 +1,25 @@
+{
+  "artifacts": [
+    {
+      "path": "engines/pixelDojo/pixel-quest/playwright/returning.spec.ts",
+      "sha256": "2caa9695d0d75958849fbe146512fdcb65ccf5e6067d2f03b38b5bdce31a153b"
+    }
+  ],
+  "assertions": [
+    {
+      "evidence": "playwright",
+      "id": "return-replay-is-deterministic-and-artifact-uncorrupted",
+      "outcome": "pass"
+    }
+  ],
+  "executedAt": "2027-01-01T15:58:13Z",
+  "executor": "automated",
+  "gaps": [],
+  "gitSha": "9d711b00df6cbdbc146b83d65c8e8227596bd90b",
+  "manualFingerprint": "c021d2406fa5311878e12d76dcaaa0c247be8d1b7c9a385638c9dad98575067f",
+  "outcome": "pass",
+  "runId": "2027-01-01T15:58:13Z-pixelquest-returning-evidence-handoff-9d711b00",
+  "scenarioId": "pixelquest-returning-evidence-handoff",
+  "schemaVersion": 1,
+  "sourceFingerprint": "fb479537c01a46bc2055de4df5ee681cebd29fa55d5e64180a30cd4aa5824fbc"
+}
