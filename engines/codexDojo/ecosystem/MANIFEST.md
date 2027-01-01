@@ -1,5 +1,9 @@
 # codexDojo Ecosystem Manifest
 
+## Integration
+
+The required countersign and the live merge check enforce [independent GitHub review](../../../docs/sdlc/github-review.md) on the current PR head.
+
 ## Purpose
 
 AI DevSchool democratizes AI knowledge and application through short,

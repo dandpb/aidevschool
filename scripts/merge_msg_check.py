@@ -48,12 +48,7 @@ Usage:
   python3 scripts/merge_msg_check.py --open-incident --sha <sha> [--sha <sha2>] \
        --run-url <url> [--repo <owner/name>]                  # CI failure path
 
-`--open-incident` posts a Paperclip incident (best-effort, idempotent by
-first violating sha in open-issue titles) using PAPERCLIP_API_URL /
-PAPERCLIP_API_TOKEN / PAPERCLIP_COMPANY_ID. It never weakens the check: it
-runs only after a violation was found (the workflow gate is already red) and
-a missing env or transport failure logs a warning and exits 0 so the red
-check stays the primary signal.
+Incidents are filed on GitHub, deduplicated by the first offending commit.
 """
 
 import json
@@ -61,8 +56,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import urllib.error
-import urllib.request
 
 CANONICAL_PREFIX = "Countersign: "
 
@@ -208,57 +201,16 @@ def incident_rows(shas):
 
 
 def open_incident(shas, run_url, repo):
-    base = os.environ.get("PAPERCLIP_API_URL", "").rstrip("/")
-    token = os.environ.get("PAPERCLIP_API_TOKEN", "")
-    company = os.environ.get("PAPERCLIP_COMPANY_ID", "")
-    if not (base and token and company):
-        print(
-            "WARN incident NOT opened: PAPERCLIP_API_URL/PAPERCLIP_API_TOKEN/"
-            "PAPERCLIP_COMPANY_ID not all set (red check stays the signal)"
-        )
-        return
-    rows = [r for r in incident_rows(shas) if not r[3]]
+    rows = [row for row in incident_rows(shas) if not row[-1]]
     if not rows:
-        print("no violating merge commit among the given shas — incident not opened")
         return
     title, body = incident_payload(rows, run_url, repo)
-    api = f"{base}/api/companies/{company}/issues"
-
-    def req(url, data=None):
-        r = urllib.request.Request(
-            url,
-            data=json.dumps(data).encode() if data else None,
-            method="POST" if data else "GET",
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-            },
-        )
-        with urllib.request.urlopen(r, timeout=45) as resp:
-            raw = resp.read()
-            return json.loads(raw) if raw else {}
-
-    # Idempotency: skip if an OPEN issue title already cites the first sha.
-    try:
-        open_issues = req(f"{api}?status=todo,in_progress,in_review,blocked&limit=200")
-        for it in open_issues if isinstance(open_issues, list) else []:
-            t = it.get("title") or ""
-            if shas[0][:8] in t and "merge-msg-gate" in t:
-                print(
-                    f"INCIDENT dedup: open issue {it.get('identifier')} "
-                    f"already cites {shas[0][:8]} — not duplicated"
-                )
-                return
-    except (urllib.error.URLError, json.JSONDecodeError) as e:
-        print(f"WARN incident dedup scan failed ({e}) — creating anyway")
-    try:
-        created = req(api, {"title": title, "description": body, "status": "todo"})
-        print(f"INCIDENT opened: {created.get('identifier', '?')} — {title}")
-    except urllib.error.URLError as e:
-        print(f"WARN incident POST failed ({e}) — the red check remains the signal")
-
-
-# ----------------------------------------------------------------- self-test --
+    args = ["gh", "issue", "list", "--repo", repo, "--state", "open", "--search",
+            f'"{rows[0][0][:8]}" in:title', "--json", "title"]
+    issues = json.loads(subprocess.check_output(args, text=True))
+    if not any(i["title"] == title for i in issues):
+        subprocess.run(["gh", "issue", "create", "--repo", repo, "--title", title,
+                        "--body", body], check=True)
 
 
 def self_test():

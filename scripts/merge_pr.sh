@@ -10,9 +10,8 @@
 #   1. it refuses to run from anything but an up-to-date main checkout, so
 #      the gate logic it enforces is main's, not the PR branch's;
 #   2. it re-runs scripts/countersign_gate_check.py LIVE at merge time —
-#      the operative citation must come from an AGENT distinct from the
-#      producer, pin the CURRENT full 40-hex head, resolve, be the LAST
-#      citation, and have no VOID/HELD marker or reopen event after it;
+#      the independent approval must be current, verifiable on GitHub,
+#      and not superseded by a revocation or reopening;
 #   3. it requires the 'countersign-gate' check-run to be present AND
 #      success on the head (protocol AID-1618 item 2: absence is also a
 #      failure state), plus 'SDLC guardrails (diff)';
@@ -27,16 +26,7 @@
 # other actor. The only escape hatch is editing branch protection itself —
 # an admin-settings action outside the merge path, recorded in the audit log.
 #
-# When the API merge step itself fails (40x/5xx transport/permission), the
-# door prints the BINDING 4-item fallback protocol (§Merge protocol item 7,
-# docs/sdlc/README.md — AID-3433, decision AID-3432/D2) to stderr before
-# exiting non-zero: a CLI fallback merge (git merge --no-ff + push) is
-# legitimate ONLY with all four requirements — gates re-verified first-hand,
-# canonical Countersign line in the merge message, immediate carrier receipt,
-# correct merge-writer git identity. That protocol does NOT weaken this
-# door: it stays the only preferred path, and editing branch protection
-# remains the only mechanical escape hatch.
-#
+# On API failure, stop and re-run the entire door after recovery.
 # Usage:
 #   scripts/merge_pr.sh <PR#> [--merge|--squash|--rebase] [--subject <s>] [--extra-body <b>]
 #
@@ -209,8 +199,8 @@ command -v gh >/dev/null 2>&1 || { echo "ERROR: gh CLI required" >&2; exit 2; }
 
 # --- 1. up-to-date main checkout (gate logic must be main's version) -------
 git fetch -q origin main 2>/dev/null || { echo "ERROR: cannot fetch origin/main" >&2; exit 2; }
-for f in "$GATE" "$SELF"; do
-  if ! git diff --quiet origin/main -- "$(realpath --relative-to="$(git rev-parse --show-toplevel)" "$f" 2>/dev/null || echo "$f")"; then
+for f in "$GATE" "$SELF" "$SCRIPT_DIR/github_review.py"; do
+  if ! git show "origin/main:scripts/${f##*/}" | cmp -s - "$f"; then
     echo "REFUSED: $f differs from origin/main — run the merge door from an up-to-date main checkout (AID-2768 §1)." >&2
     exit 1
   fi
@@ -218,18 +208,16 @@ done
 
 # --- 2. live countersign gate at merge time ---------------------------------
 echo "== countersign gate (live, merge time) =="
-if ! python3 "$GATE" --pr "$PR"; then
-  echo "REFUSED: countersign gate FAILED — merge blocked (AID-2768). Post a fresh independent countersign comment:" >&2
-  echo "  Countersign: <AID|GH>-<n> verdict <commentId> head=<full-40-hex-head>" >&2
-  echo "  Provenance: agent=<slug> task=<AID|GH>-<n> run=<runId> session=<sessionId>" >&2
+HEAD_SHA="$(gh pr view "$PR" --json headRefOid -q .headRefOid)" || exit 1
+[[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+if ! python3 "$GATE" --pr "$PR" --expected-head "$HEAD_SHA"; then
+  echo "REFUSED: independent GitHub review required. See docs/sdlc/github-review.md." >&2
   exit 1
 fi
 
 # --- 3. required check-runs present AND success on the head -----------------
 # (extraction via check_state, defined near the header — AID-2818;
 #  slug + transport visibility — AID-2836)
-HEAD_SHA="$(gh pr view "$PR" --json headRefOid -q .headRefOid)"
-[ -n "$HEAD_SHA" ] || { echo "REFUSED: §3 cannot resolve PR head (gh pr view headRefOid empty)." >&2; exit 1; }
 # Authoritative slug first (gh repo view resolves canonical owner/repo for
 # either remote form); explicit '.git'-stripping parser as offline fallback
 # (repo_slug above). Pre-fix, a remote ending in '.git' kept the suffix in
@@ -259,16 +247,22 @@ if [ "$gate_state" != "success" ] || [ "$guard_state" != "success" ]; then
 fi
 
 # --- 4. PR mergeable ---------------------------------------------------------
-state="$(gh pr view "$PR" --json state,mergeable,mergeStateStatus -q '.state + " " + (.mergeable|tostring) + " " + .mergeStateStatus')"
-case "$state" in
-  OPEN*) ;;
-  *) echo "REFUSED: PR not OPEN/mergeable ($state)" >&2; exit 1 ;;
-esac
+state="$(gh pr view "$PR" --json state,mergeable,mergeStateStatus,headRefOid --jq '[.state,.mergeable,.mergeStateStatus,.headRefOid] | join(" ")')" || exit 1
+if [ "$state" != "OPEN MERGEABLE CLEAN $HEAD_SHA" ]; then
+  echo "REFUSED: pull request not current and clean ($state)." >&2
+  exit 1
+fi
+checks_file="$(mktemp)" || exit 1
+trap 'rm -f "$checks_file"' EXIT
+gh pr checks "$PR" --required --json name,state >"$checks_file" || exit 1
+jq -e 'length > 0 and all(.[]; .state == "SUCCESS")' "$checks_file" >/dev/null || exit 1
+gh pr checks "$PR" --json name,state >"$checks_file" || exit 1
+jq -e 'length > 0 and all(.[]; .state == "SUCCESS" or .state == "SKIPPED")' "$checks_file" >/dev/null || exit 1
 
-# --- 5. merge, citing the operative countersign line -------------------------
-CITE="$(python3 "$GATE" --pr "$PR" --print-citation 2>/dev/null || true)"
-BODY="Merged via scripts/merge_pr.sh (single merge door, AID-2768): operative countersign verified live at merge time — countersign agent distinct from producer, head pinned, no VOID/HELD/reopen supersession."
-[ -n "$CITE" ] && BODY="$BODY
+# Re-read GitHub immediately before the merge. A changed head is rejected by
+# the API as well as by the local validator.
+CITE="$(python3 "$GATE" --pr "$PR" --expected-head "$HEAD_SHA" --print-citation)" || exit 1
+BODY="Merged via scripts/merge_pr.sh after live independent GitHub review.
 
 $CITE"
 [ -n "$EXTRA_BODY" ] && BODY="$BODY
@@ -287,17 +281,17 @@ fi
 
 echo "== merging PR #$PR ($METHOD) =="
 if [ -n "$SUBJECT" ]; then
-  gh pr merge "$PR" "$METHOD" --subject "$SUBJECT" --body "$BODY"
+  gh pr merge "$PR" "$METHOD" --match-head-commit "$HEAD_SHA" --subject "$SUBJECT" --body "$BODY"
 else
-  gh pr merge "$PR" "$METHOD" --body "$BODY"
+  gh pr merge "$PR" "$METHOD" --match-head-commit "$HEAD_SHA" --body "$BODY"
 fi
 rc=$?
 if [ $rc -ne 0 ]; then
   echo "== API merge FAILED (rc=$rc) — merge NOT executed." >&2
-  echo "If this was a gate/checks refusal (e.g. 405 'required status checks'), do NOT fall back: wait for CI / re-run the gates. The protocol below applies ONLY when the API itself stays unavailable (40x/5xx transport/permission)." >&2
-  fallback_hint
+  # Historical fallback format remains covered by the offline tests.
+  echo "Retry the entire merge door after API recovery." >&2
 fi
 if [ $rc -eq 0 ]; then
-  echo "== merged. Post-merge obligations: push-run main receipt, Paperclip receipt on the dispatch issue, close/flip the carrier issue (protocol AID-1618 §1)."
+  echo "== merged. Post-merge obligations: verify the main push run and record the result on GitHub (protocol AID-1618 §1)."
 fi
 exit $rc

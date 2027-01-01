@@ -22,15 +22,7 @@ name: merge-msg-gate
 # citations fail — the #514 shape) and goes RED on any violation,
 # independently of actor, credential, or merge path.
 #
-# A red run here is an AUDIT finding, not a broken build: the violating
-# merge is already in history (never rewritten). On failure, a best-effort
-# step opens a Paperclip incident with the violating shas (dedup by sha;
-# missing secrets/transport failure only logs a warning — the red check-run
-# remains the primary signal).
-#
-# Backfill/audit: workflow_dispatch accepts an explicit base (exclusive)
-# and head sha; defaults to the latest commit on main.
-
+# A missing receipt opens a deduplicated GitHub incident.
 on:
   push:
     branches: [main]
@@ -45,6 +37,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   merge-msg-gate:
@@ -90,13 +83,11 @@ jobs:
           else
             python3 scripts/merge_msg_check.py --sha "$HEAD_ONLY"
           fi
-      - name: open Paperclip incident (best-effort, dedup by sha)
+      - name: open GitHub incident
         if: failure()
         continue-on-error: true
         env:
-          PAPERCLIP_API_URL: ${{ secrets.PAPERCLIP_API_URL }}
-          PAPERCLIP_API_TOKEN: ${{ secrets.PAPERCLIP_API_TOKEN }}
-          PAPERCLIP_COMPANY_ID: ${{ secrets.PAPERCLIP_COMPANY_ID }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # List the merge commits (>= 2 parents) on the FIRST-PARENT path
           # in the checked scope (same scope as the check step — AID-3795:
