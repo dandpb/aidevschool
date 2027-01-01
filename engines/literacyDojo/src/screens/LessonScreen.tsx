@@ -43,6 +43,7 @@ import {
 } from "../domain/progress";
 import { RETROFIT_NOTICE_S2 } from "../domain/retrofitNotice";
 import { findModule } from "../domain/track";
+import { canVerifyAttempt } from "../domain/verification";
 import { ErrorRecoveryScreen } from "./ErrorRecoveryScreen";
 
 export type { LessonMode };
@@ -205,7 +206,7 @@ export function LessonScreen({
       applyTransition({
         session: submitAttempt(session, lesson, result.evaluation, result.feedback),
       });
-      if (result.evaluation.pass) latestPassingEvidence.current = result.record;
+      if (canVerifyAttempt(result.record)) latestPassingEvidence.current = result.record;
       onProgressChange(result.progress);
     } finally {
       setSubmitting(false);
@@ -240,6 +241,11 @@ export function LessonScreen({
     if (submitting) return;
     setSubmitting(true);
     try {
+      const candidate = latestPassingEvidence.current;
+      const evidenceRecord =
+        candidate?.lessonId === lesson.id && candidate.lessonVersion === lesson.version
+          ? candidate
+          : undefined;
       if (mode === "review") {
         const result = await services.useCases.completeReview({
           lessonId: lesson.id,
@@ -249,7 +255,7 @@ export function LessonScreen({
         if (!result.outcome.completed) return;
         const summary = buildSummary(lesson, session.best, result.outcome.lessonScore, {
           mode,
-          evidenceRecord: latestPassingEvidence.current,
+          evidenceRecord,
         });
         onCompleted(result.progress, summary);
         return;
@@ -264,7 +270,7 @@ export function LessonScreen({
         mode,
         nextLessonId: result.nextLessonId,
         newlyUnlocked: result.newlyUnlocked,
-        evidenceRecord: latestPassingEvidence.current,
+        evidenceRecord,
       });
       onCompleted(result.progress, summary);
     } finally {

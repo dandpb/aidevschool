@@ -1734,4 +1734,4 @@ export default async (request) => {
   return json({ error: "unsupported-schema" }, 422);
 };
 
-export { verifyTeachingGameEvidence, verifyLiteracyEvidence };
+export { verifyTeachingGameEvidence, verifyLiteracyEvidence, validateLiteracyStructure, recomputeLiteracyEvidence };
