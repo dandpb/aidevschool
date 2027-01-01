@@ -1,30 +1,24 @@
 ---
 name: novo-workflow
-description: Cria um novo exemplo na biblioteca (workflows/NN-slug) seguindo a convenção — comando genérico + demo executado de verdade + RESULTADO.md com evidência real. Use quando pedirem um novo fluxo de desenvolvimento para a biblioteca.
+description: "Use quando pedirem um novo fluxo em dev-workflow-claude/workflows com comando, demo e prova executável. Não use para manter a biblioteca ou dar o veredito independente."
 ---
 
-# Criar um novo workflow na biblioteca
+# Criar um workflow
 
-Espelhe os fluxos 02–11. Convenção obrigatória em `workflows/NN-slug/`:
+## Instruções
 
-1. `.claude/commands/<nome>.md` — o slash command permanente: frontmatter com
-   `description`, corpo em pt-BR com passos numerados, `$ARGUMENTS` quando fizer
-   sentido. **Genérico**: nada amarrado ao demo.
-2. `demo/` — projeto Node mínimo, zero dependências, testes com `node:test`.
-   Pode copiar `exemplo-pratico/` como base: remova `.claude/` e `README.md` da
-   cópia, renomeie o `name` no package.json e ajuste o `CLAUDE.md` copiado,
-   apagando regras que citem `/nova-feature` ou o subagente `verificador` —
-   eles não existem dentro do demo.
-3. **Execute o fluxo de verdade** no demo e cole as saídas reais no
-   `RESULTADO.md`, com exatamente estas seções: `## Problema que resolve`,
-   `## O comando`, `## Execução real`, `## Como reproduzir`, `## Valor para o dev`.
-4. `## Como reproduzir` = o contrato da regra 2 do `CLAUDE.md` (um bloco bash,
-   relativo à raiz, exit 0), provando o resultado do fluxo.
-5. **Preserve o "antes"** (lição da primeira auditoria): estado pré-correção em
-   commit local do demo, log ou cópia — alegação histórica sem artefato reprova
-   na verificação.
-6. Valide: `node tools/auditar-workflows.mjs` (o script descobre o fluxo sozinho
-   pelo RESULTADO.md).
-7. Peça verificação independente via skill `verificar-workflow`. Só depois do
-   APROVADO, atualize a página conforme a regra 5 do `CLAUDE.md` (linha na
-   tabela + card, com o número real de evidência e a ressalva do verificador).
+Em `workflows/NN-slug/`, siga os exemplos 02–11.
+
+1. Escreva `.claude/commands/<nome>.md` com `description` no frontmatter, passos numerados em pt-BR e `$ARGUMENTS` se útil. O comando deve funcionar fora do demo.
+2. Monte `demo/` com Node puro e `node:test`. Use Git só no demo e se necessário. Se copiar `exemplo-pratico/`, exclua da cópia `.claude/` e `README.md`, ajuste `package.json` e retire do `CLAUDE.md` as referências a `/nova-feature` e ao agente `verificador`.
+3. Preserve o antes em commit, log ou cópia. Execute o fluxo e cole a saída real em `RESULTADO.md`, com estas seções de nível 2 em ordem — `Problema que resolve`, `O comando`, `Execução real`, `Como reproduzir` e `Valor para o dev`.
+4. Em `## Como reproduzir`, use um bloco bash único que prove o resultado e termine com exit 0 a partir de `dev-workflow-claude/`, com caminhos relativos. Rode `node tools/auditar-workflows.mjs` nessa raiz e peça `verificar-workflow` a outro agente.
+5. Só após APROVADO, sincronize tabela e card das Partes 11/12 do `index.html` com dados reais e ressalvas. Audite novamente.
+
+## Erros
+
+Para falhas ou históricos ausentes em clone novo, siga `auditar-workflows`. Sem prova do antes, reproduza a partir do estado inicial antes de solicitar o veredito.
+
+## Exemplos
+
+Para `/comparar-testes`, registre os dois relatórios no demo. O comando recebe o alvo via `$ARGUMENTS`, sem fixar o caminho desse demo.

@@ -1,21 +1,21 @@
 ---
 name: verificar-workflow
-description: Verificação adversarial e independente de um fluxo da biblioteca (ou do exemplo-pratico). Use após criar ou consertar um workflow, ou quando pedirem um veredito produtor ≠ verificador.
+description: "Use quando pedirem verificação independente de um workflow criado ou corrigido na biblioteca ou do exemplo-pratico. Não use para corrigir, auditar em lote ou aprovar a própria produção."
 ---
 
-# Verificar um workflow (adversarial)
+# Verificar um workflow
 
-Você audita; não conserta. Em caso de dúvida, seja cético.
+## Instruções
 
-1. Leia o `RESULTADO.md` e o comando em `.claude/commands/` do fluxo.
-2. Reexecute o bloco `## Como reproduzir` a partir de `dev-workflow-claude/`;
-   capture o exit code final.
-3. Confronte números afirmados × observados: contagens de testes, ms, crashes,
-   versões, tags. Divergência relevante = evidência reprovada.
-4. Cheque se o comando é genérico (funcionaria em outro projeto) e se o estado
-   "antes" está preservado em artefato (commit, log, cópia).
-5. Veredito **APROVADO** exige as três coisas: reprodução com exit 0 + evidência
-   conferida + comando genérico. Liste TODAS as ressalvas encontradas, mesmo nas
-   aprovações, numa tabela fluxo × checagem × resultado.
-6. Entregue o veredito a quem pediu. Correções são trabalho do produtor — se você
-   corrigir, seu veredito deixa de valer.
+1. Leia em contexto independente o comando em `.claude/commands/` e o `RESULTADO.md` do fluxo (`README.md` em `exemplo-pratico/`).
+2. A partir de `dev-workflow-claude/`, reexecute o bloco bash de `## Como reproduzir` e registre o exit code. Em clone novo, restaure antes os históricos conforme `CLAUDE.md`, regra 7.
+3. Confronte o antes (commit, log ou cópia) e os resultados observados com o alegado, incluindo testes, tempos, falhas, versões e tags. Verifique se o comando funcionaria em outro projeto.
+4. Entregue uma tabela fluxo × checagem × resultado com todas as ressalvas. APROVADO exige exit 0, evidência confirmada e comando genérico.
+
+## Erros
+
+Reprove divergência relevante ou histórico sem prova. Se faltar ambiente, informe o impedimento sem aprovar. Devolva as correções ao produtor.
+
+## Exemplos
+
+Exit 0 com 7 testes dos 9 declarados → REPROVADO. Com 9, antes comprovado e comando reutilizável → APROVADO.

@@ -1,68 +1,28 @@
 ---
 name: agora-continuum
-description: Protocolo pedagógico do AI DevSchool (learning gate). Use ao conduzir uma sessão de aprendizado, diagnosticar o nível do aprendiz, decidir se a IA pode implementar uma unidade, marcar mastery, ou aplicar guardrails anti-dependência. Encoda a máquina presenting→practicing→evaluating→mastered, o portão empírico e a tutoria socrática.
+description: "Use quando conduzir uma sessão de aprendizado no MiniMax Evolution Engine, diagnosticar o aprendiz, dar dicas, liberar implementação ou avaliar domínio. Não use para avançar o pipeline técnico ou certificar uma unidade por conta própria."
 ---
 
-# Ágora Continuum — o learning gate
+# Ágora Continuum
 
-Este skill define a camada **pedagógica** que roda sobre o MiniMax Evolution Engine. O objetivo
-do repositório é **o humano aprender** engenharia de software, não a IA fazer por ele. Estado vivo em
-[learner/learning_state.yaml](../../../learner/learning_state.yaml).
+## Instruções
 
-## Máquina de estados (determinística, por unidade)
+Consulte `/devschool-status` e o arquivo compartilhado `learner/learning_state.yaml` da raiz do ecossistema. Se o link no motor estiver indisponível, leia a raiz diretamente. Para agentes e modelos, siga `CLAUDE.md` e `.claude/agents/`. Preserve a diversidade de modelos entre produção e verificação conforme a fase.
 
-`presenting → practicing → evaluating → mastered` (com `retry_count`/`retry_limit`).
+1. **presenting.** Em `/devschool-diagnose`, confira o ID da unidade ativa e seu `diagnostic_file`. Apresente o desafio no nível do aprendiz e peça uma tentativa em `learner/attempts/`. `sonda` avalia a tentativa e atualiza o perfil Dreyfus × Bloom em `learner/learner_profile.md`.
+2. **practicing.** Antes de dar dicas, peça a tentativa e o ponto exato de dúvida. Com `socrates`, ofereça pistas graduais dentro do orçamento do aprendiz. Reduza a ajuda à medida que ele avança. Em pedidos vagos ou repetidos, solicite uma previsão e um teste antes de outra pista. Não entregue a solução pronta.
+3. **evaluating.** Verifique `active_unit.promotion_gate` e `empirical_gate` em contexto independente. Para código, exija testes reais, cobertura do núcleo ≥ `min_coverage` e, quando aplicável, mutação ≥ `mutation_min` conforme ⟨config: gates.mutation_score_min⟩. No Nível 0 (ADR-0004), exija tentativa escrita e checklist de afirmações falsificáveis. O Prometor isolado verifica a fonte, a consistência e o resultado de cada item e registra `gate_kind: no_code`, sem cobertura ou mutação. Essa evidência não promove unidades de programação.
+4. **mastered.** Só o verificador independente do gate registra a promoção e sua evidência em `units_log` via substrato. Da raiz, `python3 -m learner.gate --dry-run` permite inspecionar o veredito. Após aplicação válida, regenere as projeções com `python3 -m learner.substrate`. Erros recorrentes vão para `learner/pitfalls.md` e revisão espaçada. Acrescente generalizações a `learner/journal.md`.
 
-- **presenting** — o `sonda` diagnostica e apresenta o conceito no nível certo (ZPD), com um desafio
-  de tentativa. A IA **não** implementa ainda.
-- **practicing** — o aprendiz tenta. A IA atua **socraticamente** (perguntas e dicas graduadas),
-  nunca entregando a solução.
-- **evaluating** — a tentativa é avaliada com **evidência executável** (testes/cobertura/mutation).
-- **mastered** — promovido **somente** quando o portão empírico passa. Registre em `units_log` com a
-  evidência. Erros viram pegadinhas; acertos viram generalizações no `learner/journal.md`.
+## Liberação da IA
 
-A "certeza de conclusão" **nunca** fica no LLM: é a máquina de estados + o portão empírico que decidem.
+Com `gate.implementation_blocked: true`, bloqueie `/devschool-implement`. Quando `required_before_implementation` se aplica, siga `.claude/commands/devschool/diagnose.md` para cumprir `learner_attempt_evaluated`. Só com tentativa avaliada e `UNBLOCK_RECOMMENDED` libere o gate e zere `retry_count`. A fase técnica ainda exige `spec-done` e seu próprio `verifier`.
 
-## O gate de implementação
+## Erros
 
-Enquanto `gate.implementation_blocked: true` e `required_before_implementation: true`, **a IA não
-implementa a unidade**. Destrave só quando `unblock_condition: learner_attempt_evaluated` for
-satisfeita (a tentativa do aprendiz existe e foi avaliada). Fluxo: `/devschool-diagnose` → aprendiz
-tenta → avaliação → destrava → `/devschool-implement`.
+ID divergente exige seleção da unidade. Em `BLOCKED`, mantenha o bloqueio e explique o que faltou. O substrato já incrementa `retry_count` ao registrar uma falha. Respeite `retry_limit` e escale ao humano se a confusão persistir.
 
-## Portão empírico (anti-alucinação pedagógica)
+## Exemplos
 
-- Nada avança sem **execução real**. Sem números fabricados.
-- Limiares (de `active_unit.empirical_gate`): cobertura do núcleo ≥ `min_coverage` (0.80),
-  mutation score ≥ `mutation_min` (⟨config: gates.mutation_score_min⟩ = 0.65) quando aplicável.
-- A verificação parte **do zero** (subagent `verifier`), sem o contexto de quem produziu — anti-ancoragem.
-
-## Guardrails anti-dependência (tutoria socrática)
-
-- Antes de qualquer dica, peça: a tentativa do aprendiz + o ponto **exato** de confusão.
-- Responda com perguntas/pistas graduadas, não com a solução pronta. Calibre o andaime ao nível
-  (mais andaime no início; fading conforme avança — `learner.level`).
-- Em confusão persistente, escale ao humano em vez de entregar a resposta.
-- Monitore a especificidade das perguntas do aprendiz — perguntas vagas/uso excessivo sinalizam
-  cognitive offloading; aumente o "productive struggle".
-
-## Memória
-
-- **Pegadinhas:** erros recorrentes → [learner/pitfalls.md](../../../learner/pitfalls.md) → revisão
-  espaçada (intercalada, recuperação ativa).
-- **Perfil:** matriz Dreyfus × Bloom em [learner/learner_profile.md](../../../learner/learner_profile.md).
-- **Generalizações:** padrões/lições reutilizáveis → `learner/journal.md` (append-only).
-
-## Como atualizar o estado
-
-Edite `learner/learning_state.yaml`: avance `active_unit.state`, incremente `retry_count` em falha
-(respeite `retry_limit`), e flipe `gate.implementation_blocked` apenas quando o gate for satisfeito.
-Ao concluir uma unidade, faça append em `units_log` com `{id, mastered_at, evidence}`.
-
-## Roteamento de modelo
-
-Raciocínio profundo (diagnóstico fino, review, arquitetura, verificação): **opus**.
-Geração/execução de alto volume (exercícios, scripts): **sonnet**. O verificador roda em tier
-diferente dos produtores para diversidade tipo cross-model.
-
-> Comandos relacionados: `/devschool-status`, `/devschool-diagnose`. Orquestração geral em `CLAUDE.md`.
+- “O TTL falhou.” → “Mostre sua tentativa. Qual leitura esperava no instante da expiração?”
+- `--dry-run` retorna 0 sem evidência → não promova. Confira o arquivo de tentativa e o de evidência da unidade.
